@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build temp / analysis output (keep visual/dist/*.pbiviz)
+**/.tmp/
+**/webpack.statistics*.html
+
+# Logs
+*.log
+npm-debug.log*
+
+# Env / secrets
+.env
+.env.local
+
+# Backend file-backed store contents
+backend/data/*.json
+
+# Power BI dev certificates
+*.pfx
+*.cer
+
+# OS
+.DS_Store
+Thumbs.db

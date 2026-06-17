@@ -1,7 +1,7 @@
 {
   "name": "filter-context-comments",
   "description": "A Power BI custom visual that lets report users post comments tied to the active filter/slicer state of the page they are viewing.",
-  "version": "1.0.0.0",
+  "version": "1.0.1.0",
   "author": {
     "name": "",
     "email": ""

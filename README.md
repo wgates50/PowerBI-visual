@@ -5,20 +5,29 @@ filtered view they are looking at**. When a user posts a comment, it is attached
 to the **active filter / slicer state** of the page. Anyone who later returns to
 that same filtered view sees the same comment thread.
 
-Comments are stored in an **external REST backend** (included in this repo), so
-they persist across sessions and are shared between all viewers — including
-read-only viewers in the Power BI Service, who cannot otherwise save anything
-back to a report.
+Comments are stored in an **external backend** (two options included in this
+repo), so they persist across sessions and are shared between all viewers —
+including read-only viewers in the Power BI Service, who cannot otherwise save
+anything back to a report.
+
+You can run it against either backend — the visual talks to both the same way:
+
+- **Azure Function → SharePoint list** (`azure-function/`) — *recommended for an
+  always-on corporate setup.* No server to maintain; Microsoft-hosted and always
+  available. Comments land in a SharePoint list in your own tenant.
+- **Self-hosted REST API** (`backend/`) — a small Node + Express service with a
+  file-backed store. Great for local development or if you'd rather host it
+  yourself (Docker included).
 
 ```
-┌──────────────────────────┐        HTTPS         ┌───────────────────────────┐
-│  Power BI report          │   GET/POST/DELETE    │  Comments REST API         │
-│  ┌─────────────────────┐  │  ───────────────►    │  (backend/, Node + Express)│
-│  │ Filter Context       │  │                      │                            │
-│  │ Comments visual      │  │  ◄───────────────    │  stores comments keyed by  │
-│  └─────────────────────┘  │     comments JSON     │  namespace + contextKey    │
-└──────────────────────────┘                       └───────────────────────────┘
+                                          ┌─ Azure Function ──► SharePoint list   (recommended)
+Power BI report ──HTTPS (GET/POST/DELETE)─┤
+  Filter Context Comments visual          └─ Node/Express API ──► file / your DB  (self-hosted)
 ```
+
+A custom visual is sandboxed and has **no Microsoft 365 sign-in context**, so it
+cannot call SharePoint/Graph directly — the Azure Function bridges that gap (it
+holds the credentials and does the SharePoint writes).
 
 ## Why a backend is required
 
@@ -26,7 +35,8 @@ Power BI custom visuals run in a sandboxed iframe. They can only persist data
 back into the report via `persistProperties`, which is saved with the report —
 something report **viewers** generally cannot do. For genuine multi-user
 commenting that survives refreshes and is shared between people, the visual must
-talk to an external service. That's what `backend/` provides.
+talk to an external service. That's what `azure-function/` and `backend/`
+provide.
 
 ## How a comment is "attached" to a filtered view
 
@@ -53,27 +63,29 @@ summary (e.g. *"Region is West • Year is 2024"*) alongside each comment.
 ## Repo layout
 
 ```
-visual/    The Power BI custom visual (TypeScript, pbiviz project)
-backend/   Reference REST API that stores the comments (Node + Express)
+visual/           The Power BI custom visual (TypeScript, pbiviz project)
+azure-function/   Always-on backend: Azure Function -> SharePoint list (recommended)
+backend/          Self-hosted reference REST API (Node + Express, file store)
 ```
 
 ## Quick start
 
-### 1. Run the backend
+### 1. Set up a backend
+
+**Recommended (always-on, no server to maintain):** Azure Function → SharePoint
+list. Full step-by-step (SharePoint list, Entra app, deploy, keys) is in
+**[azure-function/README.md](azure-function/README.md)**. Because it runs on
+`*.azurewebsites.net` — already in the visual's allow-list — you can skip
+step 2 below.
+
+**Or self-host the REST API:**
 
 ```bash
 cd backend
 npm install
 cp .env.example .env        # optional: set API_KEY, CORS_ORIGIN
 npm start                   # listens on http://localhost:3001
-```
-
-Or with Docker:
-
-```bash
-cd backend
-docker build -t fcc-backend .
-docker run -p 3001:3001 -v "$PWD/data:/app/data" fcc-backend
+# or: docker build -t fcc-backend . && docker run -p 3001:3001 -v "$PWD/data:/app/data" fcc-backend
 ```
 
 For Power BI to reach it, the backend must be on **HTTPS** at a public URL.
@@ -127,8 +139,10 @@ from a file** and choose the `.pbiviz` from `visual/dist/`.
 2. (Recommended) Drag the slicer/filter dimension fields into **Filter context
    fields**.
 3. Open the **Format pane → Backend** and set:
-   - **API base URL** — e.g. `https://your-backend.example.com`
-   - **API key** — only if your backend has `API_KEY` set
+   - **API base URL** — e.g. `https://fcc-comments-api.azurewebsites.net` (Azure
+     Function) or `https://your-backend.example.com` (self-hosted)
+   - **API key / Function key** — the Azure Functions key, or the self-hosted
+     `API_KEY` (sent as both `x-functions-key` and `x-api-key`)
    - **Namespace / Report ID** — any string; keeps reports separate if they
      share one backend
 4. Type a name + comment and click **Post** (or Ctrl/Cmd+Enter). Change a

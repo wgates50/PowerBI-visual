@@ -1,0 +1,17 @@
+{
+  "name": "filter-context-comments-function",
+  "version": "1.0.0",
+  "description": "Azure Function backend for the Filter Context Comments Power BI visual. Stores comments in a SharePoint list via Microsoft Graph (app-only auth).",
+  "main": "src/functions/*.js",
+  "scripts": {
+    "start": "func start"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@azure/functions": "^4.5.0",
+    "@azure/identity": "^4.4.0"
+  }
+}

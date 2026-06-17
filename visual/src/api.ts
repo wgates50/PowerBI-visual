@@ -75,7 +75,8 @@ export class CommentsApi {
     private headers(): Record<string, string> {
         const h: Record<string, string> = { "Content-Type": "application/json" };
         if (this.apiKey) {
-            h["x-api-key"] = this.apiKey;
+            h["x-api-key"] = this.apiKey;        // self-hosted reference backend
+            h["x-functions-key"] = this.apiKey;  // Azure Functions backend
         }
         return h;
     }

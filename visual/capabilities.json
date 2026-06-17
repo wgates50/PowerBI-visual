@@ -36,8 +36,8 @@
                     }
                 },
                 "apiKey": {
-                    "displayName": "API key (optional)",
-                    "description": "Sent as the x-api-key header on every request, if your backend requires one.",
+                    "displayName": "API key / Function key",
+                    "description": "Sent as both x-api-key and x-functions-key headers. Use your Azure Functions key here, or the shared key for the self-hosted backend.",
                     "type": {
                         "text": true
                     }

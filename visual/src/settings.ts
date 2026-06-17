@@ -26,7 +26,7 @@ class BackendCardSettings extends FormattingSettingsCard {
 
     apiKey = new formattingSettings.TextInput({
         name: "apiKey",
-        displayName: "API key (optional)",
+        displayName: "API key / Function key",
         placeholder: "",
         value: ""
     });

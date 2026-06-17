@@ -1,0 +1,95 @@
+{
+    "dataRoles": [
+        {
+            "displayName": "Filter context fields",
+            "name": "contextFields",
+            "kind": "Grouping",
+            "description": "Drop the dimension fields used by your page's slicers / filters here (e.g. Region, Year, Product). The comment is keyed to the values currently in view, so dropping these fields here is what lets the visual react to slicer/filter changes and attach comments to the active filter state."
+        }
+    ],
+    "dataViewMappings": [
+        {
+            "categorical": {
+                "categories": {
+                    "for": {
+                        "in": "contextFields"
+                    },
+                    "dataReductionAlgorithm": {
+                        "top": {
+                            "count": 30000
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "objects": {
+        "backend": {
+            "displayName": "Backend",
+            "description": "Connection to the REST API that stores the comments.",
+            "properties": {
+                "apiBaseUrl": {
+                    "displayName": "API base URL",
+                    "description": "Base URL of the comments REST API, e.g. https://your-backend.example.com",
+                    "type": {
+                        "text": true
+                    }
+                },
+                "apiKey": {
+                    "displayName": "API key / Function key",
+                    "description": "Sent as both x-api-key and x-functions-key headers. Use your Azure Functions key here, or the shared key for the self-hosted backend.",
+                    "type": {
+                        "text": true
+                    }
+                },
+                "namespace": {
+                    "displayName": "Namespace / Report ID",
+                    "description": "Keeps comments from different reports separate even if they share one backend. Defaults to 'default'.",
+                    "type": {
+                        "text": true
+                    }
+                }
+            }
+        },
+        "comments": {
+            "displayName": "Comments",
+            "properties": {
+                "title": {
+                    "displayName": "Panel title",
+                    "type": {
+                        "text": true
+                    }
+                },
+                "defaultAuthor": {
+                    "displayName": "Default author name",
+                    "type": {
+                        "text": true
+                    }
+                },
+                "allowDelete": {
+                    "displayName": "Allow delete",
+                    "description": "Show a delete button on each comment.",
+                    "type": {
+                        "bool": true
+                    }
+                }
+            }
+        }
+    },
+    "privileges": [
+        {
+            "name": "WebAccess",
+            "essential": true,
+            "parameters": [
+                "https://your-backend.example.com",
+                "https://*.azurewebsites.net",
+                "https://*.azure-api.net",
+                "https://*.vercel.app",
+                "https://*.onrender.com",
+                "https://*.fly.dev"
+            ]
+        }
+    ],
+    "supportsLandingPage": true,
+    "suppressDefaultTitle": true
+}
